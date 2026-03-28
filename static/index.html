@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comand PC Bot</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #08090c;
+      --surface: #0f1117;
+      --surface2: #161b25;
+      --border: #1e2433;
+      --border2: #252d3d;
+      --text: #e8edf5;
+      --muted: #4e5a72;
+      --muted2: #8492a6;
+      --accent: #4f7fff;
+      --accent-glow: rgba(79, 127, 255, .14);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, .09);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, .09);
+      --code-bg: #0b0e14;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------------------------- Header ------------------------- */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #4f7fff 0%, #7c3aed 100%);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(79, 127, 255, .35);
+    }
+
+    .logo-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .logo-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted2);
+      font-weight: 400;
+    }
+
+    .model-badge {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 2.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .35;
+      }
+    }
+
+    #main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #output {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 72px 24px;
+      gap: 14px;
+      color: var(--muted);
+    }
+
+    .welcome-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(79, 127, 255, .12), rgba(124, 58, 237, .12));
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .welcome h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.3px;
+    }
+
+    .welcome p {
+      font-size: 13px;
+      max-width: 360px;
+      line-height: 1.75;
+      color: var(--muted2);
+    }
+
+    .event {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeUp .18s ease both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .event-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .event-body {
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    .ev-iteration {
+      background: var(--surface);
+    }
+
+    .ev-iteration .event-header {
+      color: var(--muted2);
+    }
+
+    .ev-iteration .dot {
+      background: var(--muted);
+    }
+
+    .iter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .iter-bar {
+      flex: 1;
+      height: 3px;
+      background: var(--border2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .iter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f7fff, #7c3aed);
+      border-radius: 2px;
+      transition: width .4s ease;
+    }
+
+    .ev-code {
+      background: var(--code-bg);
+      border-color: var(--border2);
+    }
+
+    .ev-code .event-header {
+      background: rgba(79, 127, 255, .06);
+      color: var(--accent);
+      border-color: var(--border2);
+    }
+
+    .ev-code .dot {
+      background: var(--accent);
+    }
+
+    .ev-code .event-body {
+      padding: 0;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: #cdd6f4;
+    }
+
+
+    .ev-observation {
+      background: var(--surface);
+    }
+
+    .ev-observation .event-header {
+      color: var(--green);
+    }
+
+    .ev-observation .dot {
+      background: var(--green);
+    }
+
+    .ev-observation.has-error .event-header {
+      color: var(--red);
+    }
+
+    .ev-observation.has-error .dot {
+      background: var(--red);
+    }
+
+    .obs-section {
+      margin-bottom: 10px;
+    }
+
+    .obs-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .obs-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .obs-content {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .obs-content.stderr {
+      color: var(--red);
+    }
+
+    .obs-empty {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    .ev-answer {
+      background: var(--green-dim);
+      border-color: rgba(34, 197, 94, .2);
+    }
+
+    .ev-answer .event-header {
+      background: rgba(34, 197, 94, .07);
+      color: var(--green);
+      border-color: rgba(34, 197, 94, .18);
+    }
+
+    .ev-answer .dot {
+      background: var(--green);
+    }
+
+    .ev-answer .event-body {
+      white-space: pre-wrap;
+      line-height: 1.8;
+      color: #bbf7d0;
+      font-size: 13.5px;
+    }
+
+
+    .ev-error {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, .2);
+    }
+
+    .ev-error .event-header {
+      background: rgba(239, 68, 68, .07);
+      color: var(--red);
+      border-color: rgba(239, 68, 68, .18);
+    }
+
+    .ev-error .dot {
+      background: var(--red);
+    }
+
+
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+
+    #input-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 12px 16px;
+      resize: none;
+      min-height: 48px;
+      max-height: 160px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      overflow-y: auto;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .run-btn {
+      background: linear-gradient(135deg, #4f7fff, #7c3aed);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 22px;
+      height: 48px;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s, box-shadow .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: .1px;
+      box-shadow: 0 4px 14px rgba(79, 127, 255, .25);
+    }
+
+    .run-btn:hover {
+      opacity: .9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79, 127, 255, .35);
+    }
+
+    .run-btn:active {
+      transform: translateY(0);
+    }
+
+    .run-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .input-hint {
+      width: 100%;
+      max-width: 760px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo-icon">🤖</div>
+    <div class="logo-group">
+      <div class="logo-name">Comand PC Bot</div>
+      <div class="logo-sub">Agente autónomo · ejecución de código</div>
+    </div>
+    <div class="model-badge">
+      <div class="status-dot"></div>
+      Gemini 2.5 Flash Lite
+    </div>
+  </header>
+
+  <div id="main">
+    <div id="output">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🤖</div>
+        <h2>¿En qué puedo ayudarte hoy?</h2>
+        <p>Escribe una tarea y el agente generará código, lo ejecutará y te mostrará los resultados en tiempo real.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="input-bar">
+    <div class="input-wrap">
+      <textarea id="task" placeholder='Ej: "lista las carpetas del escritorio en orden alfabético"' rows="1"></textarea>
+      <button class="run-btn" id="run-btn">
+        <span id="btn-icon">▶</span>
+        <span id="btn-text">Ejecutar</span>
+      </button>
+    </div>
+    <div class="input-hint">Ctrl + Enter para enviar</div>
+  </div>
+
+  <script>
+    const taskEl = document.getElementById('task');
+    const runBtn = document.getElementById('run-btn');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnText = document.getElementById('btn-text');
+    const output = document.getElementById('output');
+    const mainEl = document.getElementById('main');
+
+
+    taskEl.addEventListener('input', () => {
+      taskEl.style.height = 'auto';
+      taskEl.style.height = Math.min(taskEl.scrollHeight, 160) + 'px';
+    });
+
+    taskEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) runBtn.click();
+    });
+
+    runBtn.addEventListener('click', async () => {
+      const task = taskEl.value.trim();
+      if (!task) return;
+
+      const welcome = document.getElementById('welcome');
+      if (welcome) welcome.remove();
+      output.innerHTML = '';
+
+      runBtn.disabled = true;
+      btnIcon.textContent = '⏳';
+      btnText.textContent = 'Ejecutando…';
+
+      try {
+        await streamRun(task);
+      } catch (err) {
+        appendError(err.message);
+      } finally {
+        runBtn.disabled = false;
+        btnIcon.textContent = '▶';
+        btnText.textContent = 'Ejecutar';
+      }
+    });
+
+    async function streamRun(task) {
+      const res = await fetch('/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task }),
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`Error del servidor ${res.status}: ${txt}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop();
+        for (const part of parts) {
+          const { event, data } = parseSSE(part);
+          if (data) handleEvent(event, data);
+        }
+      }
+    }
+
+    function parseSSE(raw) {
+      let event = 'message', dataStr = '';
+      for (const line of raw.trim().split('\n')) {
+        if (line.startsWith('event: ')) event = line.slice(7).trim();
+        else if (line.startsWith('data: ')) dataStr = line.slice(6).trim();
+      }
+      try { return { event, data: JSON.parse(dataStr) }; }
+      catch { return { event, data: null }; }
+    }
+
+    function handleEvent(event, data) {
+      switch (event) {
+        case 'iteration': appendIteration(data); break;
+        case 'code': appendCode(data); break;
+        case 'observation': appendObservation(data); break;
+        case 'answer': appendAnswer(data); break;
+        case 'error': appendError(data.message); break;
+      }
+    }
+
+    function appendIteration({ num, max }) {
+      const pct = Math.round((num / max) * 100);
+      output.appendChild(card('ev-iteration',
+        `<span class="dot"></span><span>Iteración ${num} / ${max}</span><span class="spinner" style="margin-left:auto"></span>`,
+        `<div class="iter-row">
+        <span style="min-width:28px">${pct}%</span>
+        <div class="iter-bar"><div class="iter-fill" style="width:${pct}%"></div></div>
+        <span>de ${max}</span>
+      </div>`
+      ));
+      scrollBottom();
+    }
+
+    function appendCode({ lang, code }) {
+      output.appendChild(card('ev-code',
+        `<span class="dot"></span><span>Código generado</span><span style="margin-left:auto;opacity:.55;font-size:10px">${escHtml(lang.toUpperCase())}</span>`,
+        `<pre>${escHtml(code)}</pre>`
+      ));
+      scrollBottom();
+    }
+
+    function appendObservation({ stdout, stderr, exit_code }) {
+      const hasError = exit_code !== 0;
+      output.appendChild(card(
+        'ev-observation' + (hasError ? ' has-error' : ''),
+        `<span class="dot"></span><span>Observación</span><span style="margin-left:auto;opacity:.55;font-size:10px">exit ${exit_code}</span>`,
+        buildObsBody(stdout, stderr)
+      ));
+      scrollBottom();
+    }
+
+    function buildObsBody(stdout, stderr) {
+      if (!stdout && !stderr) return '<span class="obs-empty">(sin salida)</span>';
+      let html = '';
+      if (stdout) html += `<div class="obs-section"><div class="obs-label">stdout</div><div class="obs-content">${escHtml(stdout)}</div></div>`;
+      if (stderr) html += `<div class="obs-section"><div class="obs-label">stderr</div><div class="obs-content stderr">${escHtml(stderr)}</div></div>`;
+      return html;
+    }
+
+    function appendAnswer({ text }) {
+      output.appendChild(card('ev-answer',
+        `<span class="dot"></span><span>Respuesta final</span>`,
+        escHtml(text)
+      ));
+      scrollBottom();
+    }
+
+    function appendError(message) {
+      output.appendChild(card('ev-error',
+        `<span class="dot"></span><span>Error</span>`,
+        `<span style="color:var(--red)">${escHtml(message)}</span>`
+      ));
+      scrollBottom();
+    }
+
+    function card(cls, headerHTML, bodyHTML) {
+      const el = document.createElement('div');
+      el.className = `event ${cls}`;
+      el.innerHTML = `<div class="event-header">${headerHTML}</div><div class="event-body">${bodyHTML}</div>`;
+      return el;
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function scrollBottom() {
+      mainEl.scrollTo({ top: mainEl.scrollHeight, behavior: 'smooth' });
+    }
+  </script>
+</body>
+
+</html>
